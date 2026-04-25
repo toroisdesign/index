@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dogly App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --p:#41325f;--y:#f5ce58;--bg:#f0eef6;--card:#fff;
+  --txt:#1a1230;--muted:#8a82a0;--bdr:rgba(65,50,95,.13);
+  --r:14px;--rsm:10px;
+}
+html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:#e0dcea;display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.shell{
+  width:375px;height:720px;background:var(--bg);
+  border-radius:36px;border:1.5px solid var(--bdr);
+  position:relative;overflow:hidden;
+  box-shadow:0 24px 64px rgba(65,50,95,.25);
+  flex-shrink:0;
+}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:hidden;}
+.scr.on{display:flex;}
+.topbar{background:var(--p);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.top-menu{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:2px;}
+.top-menu span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;}
+.top-title{color:#fff;font-size:15px;font-weight:800;}
+.top-av{width:34px;height:34px;background:var(--y);border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0;}
+.back-btn{background:none;border:none;cursor:pointer;color:#fff;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{width:0;}
+.search-bar{background:var(--card);border-radius:50px;display:flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--bdr);}
+.search-bar input{border:none;outline:none;font-family:'Nunito',sans-serif;font-size:13px;color:var(--txt);flex:1;background:transparent;}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:14px 14px 6px;}
+.cat{background:var(--card);border-radius:10px;border:1.5px solid var(--bdr);padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.cat.on{border-color:var(--y);background:#fffbe8;}
+.cat svg{width:20px;height:20px;}
+.cat span{font-size:9px;font-weight:700;color:var(--p);text-align:center;line-height:1.2;}
+.mapbox{margin:6px 14px;border-radius:var(--r);background:#ddd9ea;height:160px;position:relative;overflow:hidden;border:1px solid var(--bdr);cursor:pointer;}
+.mgrid{position:absolute;inset:0;background-image:linear-gradient(rgba(65,50,95,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(65,50,95,.06) 1px,transparent 1px);background-size:22px 22px;}
+.mpin{position:absolute;cursor:pointer;}
+.mpin-body{width:26px;height:26px;background:var(--y);border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid var(--p);display:flex;align-items:center;justify-content:center;}
+.mpin-body.active{background:var(--p);border-color:var(--y);}
+.mpin-inner{transform:rotate(45deg);display:flex;align-items:center;justify-content:center;}
+.mlbl{position:absolute;top:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;font-weight:800;color:var(--p);background:#fff;border-radius:4px;padding:1px 4px;border:1px solid var(--bdr);}
+.mctag{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:var(--p);color:#fff;border-radius:50px;padding:4px 12px;font-size:10px;font-weight:700;white-space:nowrap;}
+.sec-hd{padding:10px 18px 6px;display:flex;align-items:center;justify-content:space-between;}
+.sec-t{font-size:13px;font-weight:800;color:var(--txt);}
+.see-all{font-size:11px;font-weight:700;color:var(--p);cursor:pointer;}
+.plist{padding:0 14px;display:flex;flex-direction:column;gap:8px;}
+.pcard{background:var(--card);border-radius:var(--r);border:1px solid var(--bdr);display:flex;align-items:stretch;cursor:pointer;overflow:hidden;}
+.pcard:active{opacity:.9;}
+.pthumb{width:80px;height:80px;flex-shrink:0;object-fit:cover;}
+.pinfo{padding:8px 10px;flex:1;min-width:0;}
+.pname{font-size:12px;font-weight:800;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.psubcat{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.pstars{color:var(--y);font-size:10px;margin-bottom:2px;}
+.pmeta{font-size:10px;color:var(--muted);display:flex;gap:6px;align-items:center;}
+.opn{font-size:9px;font-weight:700;color:#1a7a3c;background:#e6f5ec;border-radius:50px;padding:2px 6px;}
+.ptags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.ptag{font-size:9px;background:#ede9ff;color:var(--p);border-radius:50px;padding:2px 7px;font-weight:700;}
+.pact{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px 10px;}
+.pact-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pact-btn svg{width:17px;height:17px;}
+.bnav{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-around;padding:8px 0 14px;border-radius:0 0 36px 36px;}
+.nitem{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:0 4px;min-width:40px;}
+.nitem svg{width:22px;height:22px;opacity:.3;}
+.nitem span{font-size:9px;font-weight:700;color:var(--muted);}
+.nitem.on svg{opacity:1;}
+.nitem.on span{color:var(--p);}
+.npaw{width:50px;height:50px;background:var(--y);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-20px;border:3px solid var(--bg);cursor:pointer;flex-shrink:0;}
+.auth-body{flex:1;padding:20px 28px 0;overflow-y:auto;}
+.auth-body::-webkit-scrollbar{width:0;}
+.field-lbl{font-size:12px;font-weight:800;color:var(--p);margin-bottom:5px;display:block;}
+.field{width:100%;background:var(--card);border:1.5px solid rgba(65,50,95,.2);border-radius:10px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--txt);outline:none;margin-bottom:14px;}
+.field:focus{border-color:var(--p);}
+.field-wrap{position:relative;margin-bottom:14px;}
+.field-wrap .field{margin-bottom:0;padding-right:42px;}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;}
+.pill{background:var(--p);color:var(--y);border:none;border-radius:50px;padding:13px 26px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;text-transform:uppercase;letter-spacing:.4px;}
+.pill:active{opacity:.88;}
+.ghost{background:none;border:none;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--p);cursor:pointer;text-transform:uppercase;letter-spacing:.3px;}
+.auth-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 28px 28px;flex-shrink:0;}
+.forgot{font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:16px;cursor:pointer;}
+.select-f{width:100%;background:var(--card);border:1.5px solid rgba(65,50,95,.2);border-radius:10px;padding:12px 14px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--muted);outline:none;margin-bottom:14px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2341325f' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-color:#fff;}
+.radio-row{display:flex;gap:20px;margin-bottom:14px;}
+.radio-opt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--txt);cursor:pointer;}
+.radio-opt input{accent-color:var(--p);width:15px;height:15px;}
+.cb-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;}
+.cb-row input{accent-color:var(--p);width:15px;height:15px;margin-top:2px;flex-shrink:0;}
+.cb-row label{font-size:11px;color:var(--muted);line-height:1.4;}
+.upload-box{width:100%;background:var(--card);border:2px dashed rgba(65,50,95,.25);border-radius:10px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;margin-bottom:14px;}
+.sec-title{font-size:17px;font-weight:900;color:var(--p);margin-bottom:14px;margin-top:4px;}
+.type-card{background:var(--card);border:2px solid rgba(65,50,95,.18);border-radius:var(--r);padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;margin-bottom:12px;text-align:center;width:100%;}
+.type-card.sel{border-color:var(--p);background:#f0edf8;}
+.type-title{font-size:15px;font-weight:900;color:var(--p);}
+.type-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+.dhero{height:190px;flex-shrink:0;position:relative;overflow:hidden;}
+.dhero img{width:100%;height:100%;object-fit:cover;}
+.dhero-ov{position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--bg));}
+.dbody{padding:4px 16px 16px;}
+.dname{font-size:19px;font-weight:900;color:var(--txt);}
+.dsub{font-size:12px;color:var(--muted);margin-bottom:8px;}
+.dtag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.dtag{background:#ede9ff;color:var(--p);border-radius:50px;padding:4px 11px;font-size:10px;font-weight:700;}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.ichip{background:var(--card);border-radius:var(--rsm);border:1px solid var(--bdr);padding:8px 10px;}
+.ichl{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:2px;}
+.ichv{font-size:12px;font-weight:800;color:var(--txt);}
+.rev-card{background:var(--card);border-radius:var(--rsm);border:1px solid var(--bdr);padding:10px;margin-bottom:8px;}
+.rev-hd{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.rev-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;}
+.rev-name{font-size:11px;font-weight:800;color:var(--txt);}
+.rev-txt{font-size:11px;color:var(--muted);line-height:1.5;font-style:italic;}
+.cta{width:100%;background:var(--p);color:var(--y);border:none;border-radius:50px;padding:13px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;cursor:pointer;margin-top:8px;text-transform:uppercase;letter-spacing:.3px;}
+.cta.out{background:transparent;color:var(--p);border:2px solid var(--p);}
+.prof-hero{background:var(--p);padding:18px 18px 36px;display:flex;flex-direction:column;align-items:center;border-radius:0 0 28px 28px;}
+.dog-av-wrap{width:88px;height:88px;border-radius:50%;border:4px solid var(--y);overflow:hidden;margin-bottom:10px;background:#fff;}
+.dog-av-wrap img{width:100%;height:100%;object-fit:cover;}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px;margin-top:-20px;}
+.stc{background:var(--card);border-radius:var(--rsm);border:1px solid var(--bdr);padding:10px 4px;text-align:center;}
+.stn{font-size:17px;font-weight:900;color:var(--p);}
+.stl{font-size:9px;color:var(--muted);font-weight:600;margin-top:1px;}
+.friend-card{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.friend-av{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2.5px solid var(--bdr);}
+.friend-name{font-size:10px;font-weight:800;color:var(--p);text-align:center;}
+.friend-breed{font-size:9px;color:var(--muted);text-align:center;line-height:1.3;}
+.friend-date{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px;}
+.btn-sm{background:var(--y);color:var(--p);border:none;border-radius:50px;padding:4px 10px;font-size:9px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.bday-card{background:var(--y);border-radius:var(--r);margin:10px 14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.modal-bg{position:absolute;inset:0;background:rgba(30,20,50,.5);display:flex;align-items:flex-end;z-index:99;}
+.modal-box{background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px 30px;width:100%;}
+.modal-handle{width:36px;height:4px;background:var(--bdr);border-radius:4px;margin:0 auto 16px;}
+.sbtn{font-size:32px;background:none;border:none;cursor:pointer;opacity:.2;line-height:1;}
+.sbtn.lit{opacity:1;}
+.rtag{background:var(--bg);border:1.5px solid var(--bdr);border-radius:50px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;font-family:'Nunito',sans-serif;}
+.rtag.sel{background:var(--p);color:#fff;border-color:var(--p);}
+.hidden{display:none!important;}
+
+/* ISOLOGO inline SVG helper */
+.iso-svg{display:inline-block;}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+
+<!-- SPLASH -->
+<div class="scr on" id="s-splash">
+  <div style="position:relative;width:100%;height:300px;overflow:hidden;flex-shrink:0;">
+    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=375&h=300&fit=crop&q=80" style="width:100%;height:100%;object-fit:cover;object-position:center 30%;">
+    <div style="position:absolute;inset:0;background:linear-gradient(transparent 50%,var(--bg));"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 30px 40px;">
+    <svg viewBox="200 240 870 215" style="width:220px;margin-bottom:6px;" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#41325f" d="M200.26,450.87v-205.74h86.1c39.78,0,70.47,12.22,91.22,32.11,18.19,17.34,29.84,40.92,29.84,70.76s-10.8,52.86-29.27,70.47c-21.31,20.46-52.29,32.4-91.22,32.4h-86.67ZM284.94,383.81h1.99c14.21,0,25.01-4.55,31.83-11.65,5.68-5.97,9.38-14.21,9.38-24.16s-3.69-18.75-9.38-24.72c-5.97-6.25-15.63-11.08-31.26-11.08h-2.56v71.61Z"/>
+      <path fill="#41325f" d="M655.18,348.13c0-61.63,50.61-107.15,122.14-107.15,27.14,0,52.02,6.5,68.14,14.7v70.12c-16.4-7.07-41.84-13.85-60.79-13.85-29.97,0-45.52,16.96-45.52,39.02,0,24.03,18.94,38.45,39.58,38.45,3.96,0,6.78-.57,8.48-1.13v-10.46h-20.36v-29.7s84.83,0,84.83,0v103.92c-21.2,0-42.7-.14-76.35-.14-73.79,0-120.16-44.95-120.16-103.76Z"/>
+      <path fill="#41325f" d="M868.39,246.06h84.25v132.03h63.33v72.66h-147.58v-204.69Z"/>
+      <path fill="#41325f" d="M1053.68,391.09c0-18.66-1.13-41.56-14.14-57.96-9.33-11.87-22.9-17.81-38.17-17.81-9.89,0-20.92,2.54-31.1,7.63v-72.66c11.31-5.37,26.86-9.05,43.82-9.05,38.45,0,68.98,18.94,83.12,50.04h.56l22.9-45.24h91.88l-74.64,115.63v89.06h-84.25v-59.65Z"/>
+      <path fill="#f5ce58" d="M605.28,444.47c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/>
+      <path fill="#41325f" d="M533.47,407.08l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/>
+    </svg>
+    <p style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:32px;">El mejor amigo de tu mejor amigo.</p>
+    <button class="pill" style="width:100%;margin-bottom:12px;" onclick="go('s-login')">Acceder a mi cuenta</button>
+    <button class="ghost" onclick="go('s-type')">Crear una cuenta</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="scr" id="s-login">
+  <div style="background:var(--bg);padding:24px 28px 0;flex-shrink:0;display:flex;align-items:center;gap:10px;">
+    <button class="back-btn" style="color:var(--p);" onclick="go('s-splash')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <svg viewBox="580 220 250 330" style="height:36px;" xmlns="http://www.w3.org/2000/svg"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg>
+    <span style="font-size:13px;font-weight:900;color:var(--p);text-transform:uppercase;letter-spacing:.5px;">Acceder a mi cuenta</span>
+  </div>
+  <div class="auth-body">
+    <label class="field-lbl" style="margin-top:16px;">Correo electrónico</label>
+    <input class="field" type="email" placeholder="Correo electrónico">
+    <label class="field-lbl">Contraseña</label>
+    <div class="field-wrap"><input class="field" type="password" placeholder="Contraseña" style="padding-right:40px;"><button class="eye"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M17.94 17.94A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    <p class="forgot">Olvidé mi contraseña.</p>
+  </div>
+  <div class="auth-footer">
+    <button class="ghost" onclick="go('s-type')">Crear una cuenta</button>
+    <button class="pill" onclick="go('s-home')">Acceder</button>
+  </div>
+</div>
+
+<!-- TIPO -->
+<div class="scr" id="s-type">
+  <div style="background:var(--bg);padding:28px 28px 0;flex-shrink:0;display:flex;flex-direction:column;align-items:center;">
+    <svg viewBox="200 240 870 215" style="width:160px;margin-bottom:4px;" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#41325f" d="M200.26,450.87v-205.74h86.1c39.78,0,70.47,12.22,91.22,32.11,18.19,17.34,29.84,40.92,29.84,70.76s-10.8,52.86-29.27,70.47c-21.31,20.46-52.29,32.4-91.22,32.4h-86.67ZM284.94,383.81h1.99c14.21,0,25.01-4.55,31.83-11.65,5.68-5.97,9.38-14.21,9.38-24.16s-3.69-18.75-9.38-24.72c-5.97-6.25-15.63-11.08-31.26-11.08h-2.56v71.61Z"/>
+      <path fill="#41325f" d="M655.18,348.13c0-61.63,50.61-107.15,122.14-107.15,27.14,0,52.02,6.5,68.14,14.7v70.12c-16.4-7.07-41.84-13.85-60.79-13.85-29.97,0-45.52,16.96-45.52,39.02,0,24.03,18.94,38.45,39.58,38.45,3.96,0,6.78-.57,8.48-1.13v-10.46h-20.36v-29.7s84.83,0,84.83,0v103.92c-21.2,0-42.7-.14-76.35-.14-73.79,0-120.16-44.95-120.16-103.76Z"/>
+      <path fill="#41325f" d="M868.39,246.06h84.25v132.03h63.33v72.66h-147.58v-204.69Z"/>
+      <path fill="#41325f" d="M1053.68,391.09c0-18.66-1.13-41.56-14.14-57.96-9.33-11.87-22.9-17.81-38.17-17.81-9.89,0-20.92,2.54-31.1,7.63v-72.66c11.31-5.37,26.86-9.05,43.82-9.05,38.45,0,68.98,18.94,83.12,50.04h.56l22.9-45.24h91.88l-74.64,115.63v89.06h-84.25v-59.65Z"/>
+      <path fill="#f5ce58" d="M605.28,444.47c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/>
+      <path fill="#41325f" d="M533.47,407.08l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/>
+    </svg>
+    <p style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:14px;">El mejor amigo de tu mejor amigo.</p>
+    <span style="font-size:14px;font-weight:900;color:var(--p);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;display:block;">Registrarme</span>
+  </div>
+  <div class="auth-body" style="padding-top:4px;">
+    <div id="tc-f" class="type-card sel" onclick="selType('f')">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+      <div id="r-f" style="width:16px;height:16px;border-radius:50%;border:2px solid var(--p);background:var(--p);display:flex;align-items:center;justify-content:center;"><div style="width:7px;height:7px;border-radius:50%;background:#fff;"></div></div>
+      <div class="type-title">Familia Perruna</div>
+      <div class="type-desc">Busco bares, restaurantes, tiendas, hospedaje, servicios y espacios para disfrutar con mi perrhijo</div>
+    </div>
+    <div id="tc-n" class="type-card" onclick="selType('n')">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <div id="r-n" style="width:16px;height:16px;border-radius:50%;border:2px solid var(--p);background:#fff;"></div>
+      <div class="type-title">Negocio dog-Friendly</div>
+      <div class="type-desc">Quiero dar a conocer mi negocio para dar la bienvenida a familias perrunas</div>
+    </div>
+  </div>
+  <div class="auth-footer">
+    <button class="ghost" onclick="go('s-login')">Ya tengo cuenta</button>
+    <button class="pill" onclick="go('s-reg-access')">Continuar</button>
+  </div>
+</div>
+
+<!-- REG ACCESO -->
+<div class="scr" id="s-reg-access">
+  <div style="background:var(--bg);padding:18px 18px 0;flex-shrink:0;display:flex;align-items:center;gap:8px;">
+    <button class="back-btn" style="color:var(--p);" onclick="go('s-type')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <svg viewBox="580 220 250 330" style="height:32px;" xmlns="http://www.w3.org/2000/svg"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg>
+    <span style="font-size:13px;font-weight:900;color:var(--p);text-transform:uppercase;letter-spacing:.5px;">Registro de usuario</span>
+  </div>
+  <div class="auth-body">
+    <div class="sec-title">Datos de acceso:</div>
+    <label class="field-lbl">Correo electrónico</label>
+    <input class="field" type="email" placeholder="Correo electrónico">
+    <label class="field-lbl">Contraseña</label>
+    <div class="field-wrap"><input class="field" type="password" placeholder="Contraseña" style="padding-right:40px;"><button class="eye"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M17.94 17.94A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    <label class="field-lbl">Confirmar contraseña</label>
+    <div class="field-wrap"><input class="field" type="password" placeholder="Confirmar contraseña" style="padding-right:40px;"><button class="eye"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M17.94 17.94A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+    <div class="cb-row"><input type="checkbox" id="terms"><label for="terms">Estoy de acuerdo con los términos, condiciones y políticas de privacidad.</label></div>
+  </div>
+  <div class="auth-footer">
+    <button class="ghost" onclick="go('s-login')">Ya tengo cuenta</button>
+    <button class="pill" onclick="go('s-reg-profile')">Continuar</button>
+  </div>
+</div>
+
+<!-- REG PERFIL -->
+<div class="scr" id="s-reg-profile">
+  <div style="background:var(--bg);padding:18px 18px 0;flex-shrink:0;display:flex;align-items:center;gap:8px;">
+    <button class="back-btn" style="color:var(--p);" onclick="go('s-reg-access')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <svg viewBox="580 220 250 330" style="height:32px;" xmlns="http://www.w3.org/2000/svg"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg>
+    <span style="font-size:13px;font-weight:900;color:var(--p);text-transform:uppercase;letter-spacing:.5px;">Registrandose</span>
+  </div>
+  <div class="auth-body">
+    <div class="sec-title">Perfil de usuario</div>
+    <label class="field-lbl">Nombre de usuario</label>
+    <input class="field" type="text" placeholder="Crea un nombre de usuario">
+    <label class="field-lbl">Escribe tu nombre</label>
+    <input class="field" type="text" placeholder="Escribe tu nombre">
+    <div class="sec-title" style="margin-top:4px;">Perfil de tu perrhijo</div>
+    <label class="field-lbl">¿Cómo se llama tu perrhijo?</label>
+    <input class="field" type="text" placeholder="Escribe el nombre de tu perrhijo">
+    <label class="field-lbl">Tipo de raza</label>
+    <select class="select-f"><option value="" disabled selected>Selecciona la raza de tu perrhijo</option><option>Labrador Retriever</option><option>Golden Retriever</option><option>Bulldog Francés</option><option>Poodle</option><option>Beagle</option><option>Mestizo / Mixto</option><option>Rescate / Mutt</option></select>
+    <div class="cb-row"><input type="checkbox" id="mezcla"><label for="mezcla" style="font-size:13px;font-weight:700;color:var(--txt);">Mezcla</label></div>
+    <label class="field-lbl">Género de tu perrhijo</label>
+    <div class="radio-row"><label class="radio-opt"><input type="radio" name="gen" value="m"> Macho</label><label class="radio-opt"><input type="radio" name="gen" value="f"> Hembra</label></div>
+    <label class="field-lbl">Fecha de nacimiento</label>
+    <input class="field" type="text" placeholder="AAAA/MM/DD">
+    <label class="field-lbl">Sube la foto de perfil de tu perro</label>
+    <div class="upload-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span style="font-size:10px;font-weight:800;color:var(--p);text-transform:uppercase;letter-spacing:.4px;">Carga la foto desde la galería</span></div>
+  </div>
+  <div class="auth-footer">
+    <button class="ghost" onclick="go('s-home')">No tengo perrhijo</button>
+    <button class="pill" onclick="go('s-home')">Continuar</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="scr" id="s-home">
+  <div class="topbar">
+    <button class="top-menu"><span></span><span></span><span></span></button>
+    <span class="top-title">Explora lugares</span>
+    <button class="top-av" onclick="go('s-profile')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></button>
+  </div>
+  <div class="scroll">
+    <div style="padding:12px 14px 6px;"><p style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:8px;">Encuentra tu próxima aventura</p>
+      <div class="search-bar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg><input type="text" placeholder="Busca por nombre, categoría o zona..."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+    </div>
+    <div class="cats">
+      <div class="cat on" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><ellipse cx="6" cy="8" rx="2" ry="3"/><ellipse cx="18" cy="8" rx="2" ry="3"/><ellipse cx="10" cy="6" rx="2" ry="3"/><ellipse cx="14" cy="6" rx="2" ry="3"/><path d="M12 21c-4 0-7-3-7-6 0-2 2-3 4-3h6c2 0 4 1 4 3 0 3-3 6-7 6z"/></svg><span>Petsplace</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Clínicas</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Bares y Rest.</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg><span>Peluquería</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Accesorios</span></div>
+    </div>
+    <div class="cats" style="padding-top:0;">
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg><span>Hoteles</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 11l2 2 4-4"/></svg><span>Paseadores</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><path d="M3 17c0-4 1.5-7 4-9l2 3 2-5 2 4 1-2c2 2 4 5 4 9"/><line x1="1" y1="17" x2="23" y2="17"/></svg><span>Parques</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Adiestramiento</span></div>
+      <div class="cat" onclick="selCat(this)"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Otros</span></div>
+    </div>
+    <div style="padding:4px 14px 4px;font-size:11px;font-weight:700;color:var(--p);">🐾 Encontramos <strong>124 lugares</strong> esperándote a ti y a tu mejor amigo.</div>
+    <div class="mapbox">
+      <div class="mgrid"></div>
+      <div class="mpin" style="left:52px;top:32px;" onclick="openDetail(0)"><div class="mpin-body active"><div class="mpin-inner"><svg viewBox="0 0 24 24" fill="#f5ce58" width="11" height="11"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="mlbl">La Terraza</div></div>
+      <div class="mpin" style="left:140px;top:70px;" onclick="openDetail(1)"><div class="mpin-body"><div class="mpin-inner"><svg viewBox="0 0 24 24" fill="#41325f" width="11" height="11"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="mlbl">H. Venezuela</div></div>
+      <div class="mpin" style="left:220px;top:28px;" onclick="openDetail(2)"><div class="mpin-body"><div class="mpin-inner"><svg viewBox="0 0 24 24" fill="#41325f" width="11" height="11"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="mlbl">Hotel Pongo</div></div>
+      <div class="mpin" style="left:300px;top:90px;" onclick="openDetail(3)"><div class="mpin-body"><div class="mpin-inner"><svg viewBox="0 0 24 24" fill="#41325f" width="11" height="11"><circle cx="12" cy="12" r="8"/></svg></div></div><div class="mlbl">Clínica Paws</div></div>
+      <div class="mctag">📍 124 lugares dog-friendly</div>
+    </div>
+    <div class="plist" style="padding-top:8px;" id="home-list"></div>
+    <div style="height:12px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem on" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="#41325f"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Inicio</span></div>
+    <div class="nitem" onclick="go('s-favs')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></div>
+    <div class="npaw" onclick="go('s-home')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path fill="#41325f" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#f5ce58" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></div>
+    <div class="nitem" onclick="go('s-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Mi Perfil</span></div>
+    <div class="nitem" onclick="go('s-manada')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Manada</span></div>
+  </div>
+</div>
+
+<!-- FAVORITOS -->
+<div class="scr" id="s-favs">
+  <div class="topbar"><button class="top-menu"><span></span><span></span><span></span></button><span class="top-title">Mis Favoritos</span><button class="top-av" onclick="go('s-profile')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></button></div>
+  <div class="scroll">
+    <div class="plist" style="padding-top:12px;" id="favs-list"></div>
+    <div id="favs-empty" style="text-align:center;padding:60px 24px;" class="hidden">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5" style="margin-bottom:14px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <div style="font-size:16px;font-weight:800;color:var(--txt);margin-bottom:6px;">Aún no tienes favoritos</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:20px;">Guarda los lugares que más te gusten.</div>
+      <button class="pill" onclick="go('s-home')">Explorar lugares</button>
+    </div>
+    <div style="height:12px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="#41325f"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Inicio</span></div>
+    <div class="nitem on"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></div>
+    <div class="npaw" onclick="go('s-home')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path fill="#41325f" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#f5ce58" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></div>
+    <div class="nitem" onclick="go('s-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Mi Perfil</span></div>
+    <div class="nitem" onclick="go('s-manada')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Manada</span></div>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div class="scr" id="s-detail">
+  <div class="topbar"><button class="back-btn" onclick="goBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Volver</button><button class="top-av" id="fav-det-btn" onclick="topFav()"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2.5" width="16" height="16"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+  <div class="scroll">
+    <div class="dhero" id="d-hero"><div class="dhero-ov"></div></div>
+    <div class="dbody">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-top:6px;margin-bottom:2px;">
+        <div><div class="dname" id="d-name"></div><div class="dsub" id="d-sub"></div></div>
+        <div id="d-badge" style="background:var(--y);border-radius:50px;padding:3px 9px;font-size:10px;font-weight:800;color:var(--p);">✓ Dogly</div>
+      </div>
+      <div style="color:var(--y);font-size:12px;margin-bottom:6px;" id="d-stars"></div>
+      <div style="display:flex;gap:5px;align-items:center;margin-bottom:10px;flex-wrap:wrap;" id="d-serv-tags"></div>
+      <div class="dtag-row" id="d-tags"></div>
+      <div class="igrid">
+        <div class="ichip"><div class="ichl">Horario</div><div class="ichv" id="d-hours"></div></div>
+        <div class="ichip"><div class="ichl">Zona</div><div class="ichv" id="d-zone"></div></div>
+        <div class="ichip"><div class="ichl">Acepta perros</div><div class="ichv">Sí ✓</div></div>
+        <div class="ichip"><div class="ichl">Reseñas</div><div class="ichv" id="d-rcnt"></div></div>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:var(--txt);margin-bottom:8px;">Comentarios de la manada</div>
+      <div class="rev-card"><div class="rev-hd"><div class="rev-av" style="background:#7a5fa0;">MG</div><div><div class="rev-name">María García</div><div style="color:var(--y);font-size:10px;">★★★★★</div></div></div><div class="rev-txt">"Fuimos toda la familia y el personal fue muy cariñoso con nuestro perro. Siempre nos ofrecieron hidratación y pudimos entrar al área de la piscina."</div></div>
+      <div class="rev-card"><div class="rev-hd"><div class="rev-av" style="background:#41325f;">JD</div><div><div class="rev-name">José Delgado</div><div style="color:var(--y);font-size:10px;">★★★★★</div></div></div><div class="rev-txt">"Excelente atención, papito pudo correr por las áreas verdes, los empleados del lugar fueron muy atentos."</div></div>
+      <button class="cta" style="margin-top:12px;" onclick="showRate()">⭐ Valorar este lugar</button>
+      <button class="cta out" style="margin-top:8px;" onclick="goBack()">Comentar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PERFIL -->
+<div class="scr" id="s-profile">
+  <div class="topbar"><button class="top-menu"><span></span><span></span><span></span></button><span class="top-title">Mi Perfil</span><button class="top-av"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></button></div>
+  <div class="scroll">
+    <div class="prof-hero">
+      <div class="dog-av-wrap"><img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=200&h=200&fit=crop" alt="Osito"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="#f5ce58"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span style="color:rgba(255,255,255,.7);font-size:10px;font-weight:600;">27 de junio</span></div>
+      <div style="color:#fff;font-size:20px;font-weight:900;letter-spacing:.3px;">OSITO DE PELUCHE</div>
+      <div style="color:rgba(255,255,255,.7);font-size:11px;margin-top:2px;">Bulldog inglés · Marrón y negro · 2 años</div>
+    </div>
+    <div class="pstats">
+      <div class="stc"><div class="stn">20</div><div class="stl">Amigos</div></div>
+      <div class="stc"><div class="stn">2</div><div class="stl">Lugares</div></div>
+      <div class="stc"><div class="stn">16</div><div class="stl">Reseñas</div></div>
+      <div class="stc"><div class="stn">10</div><div class="stl">Favoritos</div></div>
+    </div>
+    <div style="padding:0 14px 8px;">
+      <div style="font-size:13px;font-weight:800;color:var(--txt);margin-bottom:8px;">Amigos</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <div class="friend-card"><img class="friend-av" src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?w=120&h=120&fit=crop" alt="Bubu"><div class="friend-name">BUBU</div><div class="friend-breed">Bulldog francés<br>Macho · 1 año</div><div class="friend-date"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>26 de febrero</div></div>
+        <div class="friend-card"><img class="friend-av" src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=120&h=120&fit=crop" alt="Lobito"><div class="friend-name">LOBITO</div><div class="friend-breed">Akita<br>Macho · 2 años</div><div class="friend-date"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>23 de agosto</div></div>
+        <div class="friend-card"><img class="friend-av" src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=120&h=120&fit=crop" alt="Bruno"><div class="friend-name">BRUNO</div><div class="friend-breed">Bulldog francés<br>Macho · 7 meses</div><div class="friend-date"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a82a0" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>9 de diciembre</div></div>
+      </div>
+    </div>
+    <div style="height:12px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="#41325f"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Inicio</span></div>
+    <div class="nitem" onclick="go('s-favs')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></div>
+    <div class="npaw" onclick="go('s-home')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path fill="#41325f" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#f5ce58" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></div>
+    <div class="nitem on"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Mi Perfil</span></div>
+    <div class="nitem" onclick="go('s-manada')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Manada</span></div>
+  </div>
+</div>
+
+<!-- MANADA -->
+<div class="scr" id="s-manada">
+  <div class="topbar"><button class="top-menu"><span></span><span></span><span></span></button><span class="top-title">Manada</span><button class="top-av" onclick="go('s-profile')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="20" height="20"><path fill="#f5ce58" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#41325f" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></button></div>
+  <div class="scroll">
+    <div class="bday-card">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="#41325f"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <div style="font-size:11px;font-weight:700;color:var(--p);">Hoy es el cumpleaños de</div>
+      <div style="background:var(--p);border-radius:var(--r);overflow:hidden;width:100%;">
+        <img src="https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=340&h=140&fit=crop&q=80" style="width:100%;height:120px;object-fit:cover;opacity:.9;">
+        <div style="padding:10px 14px 12px;text-align:center;"><div style="color:#fff;font-size:17px;font-weight:900;">POLAR</div><button class="pill" style="margin-top:8px;width:100%;">¡Felicitar!</button></div>
+      </div>
+    </div>
+    <div style="padding:10px 14px 6px;font-size:13px;font-weight:800;color:var(--txt);">Amigos de la manada</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:0 14px 10px;">
+      <div class="friend-card"><img class="friend-av" src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=120&h=120&fit=crop" alt="Manolin"><div class="friend-name">MANOLIN</div><div class="friend-breed">Bichón Frisé<br>Hembra · 3 años</div><button class="btn-sm">¡Felicitar!</button></div>
+      <div class="friend-card" style="border:1.5px solid var(--y);"><img class="friend-av" src="https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=120&h=120&fit=crop" alt="Bebeto"><div class="friend-name">BEBETO</div><div class="friend-breed">Labrador<br>Macho · 5 años</div><div style="display:flex;gap:4px;"><button class="btn-sm" style="background:var(--bg);border:1px solid var(--bdr);">Rechazar</button><button class="btn-sm">Aceptar</button></div></div>
+      <div class="friend-card"><img class="friend-av" src="https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=120&h=120&fit=crop" alt="Brenton"><div class="friend-name">BRENTON</div><div class="friend-breed">Border Collie<br>Macho · 2 años</div><button class="btn-sm">¡Felicitar!</button></div>
+    </div>
+    <div style="height:12px;"></div>
+  </div>
+  <div class="bnav">
+    <div class="nitem" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="#41325f"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Inicio</span></div>
+    <div class="nitem" onclick="go('s-favs')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Favoritos</span></div>
+    <div class="npaw" onclick="go('s-home')"><svg viewBox="580 220 250 330" xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path fill="#41325f" d="M776.16,448.38c-23.94,24.39-49.17,47.68-72.78,72.41-.35.36-.6.78-.63,1.3h-.63s-77.19-77.23-77.19-77.23c-66.12-60.03-39.78-172.01,47.2-194.94,85.93-22.65,163.29,54.77,140.27,140.73-6.68,24.94-18.66,39.83-36.24,57.74Z"/><path fill="#f5ce58" d="M704.34,410.99l-.92.28c-6.59,12.05-19.03,19.52-32.56,21.2-29.75,3.7-52.6-16.21-48.63-46.83,1.05-8.11,5.35-14.29,14.35-10.33,9.23,4.06,5.58,12.97,6.29,20.64,1.25,13.63,14.74,17.89,26.58,15.82,12.37-2.16,18.85-11.58,21.75-23.12.85-3.38,2.94-14.84,1.69-17.59-.44-.96-4.46-5.54-5.52-7.05-2.24-3.19-8.38-10.84-9.4-13.93-2.32-6.98,3.74-13.63,10.49-14.43,6.66-.8,21.85-.65,28.69-.07,5.99.52,12.59,5.18,12.22,11.77-.33,5.94-11.82,17.6-14.91,23.27-1.56,3.74.64,14.61,1.88,18.72,1.67,5.53,4.8,11.69,9.33,15.35,9.71,7.86,30.65,7.34,35.09-6.17,2.95-8.96-3.66-20.93,8.55-24.66,17.02-5.19,13.97,23.13,10.75,32.29-10.84,30.9-60.07,32.1-75.73,4.83Z"/></svg></div>
+    <div class="nitem" onclick="go('s-profile')"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Mi Perfil</span></div>
+    <div class="nitem on"><svg viewBox="0 0 24 24" fill="none" stroke="#41325f" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Manada</span></div>
+  </div>
+</div>
+
+<!-- RATE MODAL -->
+<div id="rate-overlay" class="hidden">
+  <div class="modal-bg" onclick="hideRate()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <div style="font-size:15px;font-weight:900;color:var(--txt);margin-bottom:3px;" id="r-pname"></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">Ayuda a la manada con tu experiencia</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-bottom:14px;"><button class="sbtn" onclick="setStar(1)">★</button><button class="sbtn" onclick="setStar(2)">★</button><button class="sbtn" onclick="setStar(3)">★</button><button class="sbtn" onclick="setStar(4)">★</button><button class="sbtn" onclick="setStar(5)">★</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        <button class="rtag" onclick="this.classList.toggle('sel')">Acepta razas grandes</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Agua disponible</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Área exterior</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Personal amable</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Snacks para perros</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Menú o snacks para perros</button>
+        <button class="rtag" onclick="this.classList.toggle('sel')">Área climatizada</button>
+      </div>
+      <button class="cta" onclick="submitRate()">Publicar reseña</button>
+      <button class="cta out" style="margin-top:8px;" onclick="hideRate()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const places=[
+  {id:0,name:"Hotel Venezuela El Sofá CCS",cat:"Hotel, bar y restaurant",zone:"Altamira",hours:"10:00 am - 12:00pm",rating:4.8,reviews:150,img:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=180&h=100&fit=crop",dimg:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=375&h=190&fit=crop",tags:["Zona VIP","Menú canino"],serv:["Ofrece agua de cortesía","Tiene área verde o terraza"],dogly:true},
+  {id:1,name:"Hotel Venezuela El Sofá CCS",cat:"Hotel, bar y restaurant",zone:"Altamira",hours:"10:00 am - 12:00pm",rating:4.8,reviews:150,img:"https://images.unsplash.com/photo-1551882547-ff40c4a49f3c?w=180&h=100&fit=crop",dimg:"https://images.unsplash.com/photo-1566073771259-6a8506099945?w=375&h=190&fit=crop",tags:["Pet friendly","Área exterior"],serv:["Área climatizada","Menú o snacks para perros"],dogly:true},
+  {id:2,name:"Hotel Venezuela El Sofá CCS",cat:"Hotel, bar y restaurant",zone:"Altamira",hours:"10:00 am - 12:00pm",rating:4.8,reviews:150,img:"https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=180&h=100&fit=crop",dimg:"https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=375&h=190&fit=crop",tags:["Dog-Friendly","Piscina"],serv:["Acepta razas grandes","Agua disponible"],dogly:true},
+  {id:3,name:"Hotel Venezuela El Sofá CCS",cat:"Hotel, bar y restaurant",zone:"Altamira",hours:"10:00 am - 12:00pm",rating:4.8,reviews:150,img:"https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?w=180&h=100&fit=crop",dimg:"https://images.unsplash.com/photo-1601758125946-6ec2ef64daf8?w=375&h=190&fit=crop",tags:["Zona exterior","Snacks"],serv:["Personal amable","Área verde"],dogly:false},
+  {id:4,name:"Hotel Venezuela El Sofá CCS",cat:"Hotel, bar y restaurant",zone:"Altamira",hours:"10:00 am - 12:00pm",rating:4.8,reviews:150,img:"https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=180&h=100&fit=crop",dimg:"https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?w=375&h=190&fit=crop",tags:["Urgencias 24h"],serv:["Estacionamiento","Especialistas"],dogly:true},
+];
+function strs(n){let s='';for(let i=1;i<=5;i++)s+=i<=n?'★':'☆';return s;}
+let favs=new Set(),curId=null,hist=['s-splash'],curStar=0;
+function mkCard(p,container){
+  const liked=favs.has(p.id);
+  const d=document.createElement('div');d.className='pcard';
+  d.innerHTML=`<img class="pthumb" src="${p.img}" alt="${p.name}" onerror="this.style.background='#ede9ff'"><div class="pinfo"><div class="pname">${p.name}</div><div class="psubcat">${p.cat} · ${p.zone}</div><div class="pstars">${strs(Math.round(p.rating))} <span style="color:var(--muted);font-size:9px;">${p.rating} (${p.reviews})</span></div><div class="pmeta"><span class="opn">Abierto ahora</span><span>${p.hours}</span></div><div class="ptags">${p.tags.map(t=>`<span class="ptag">${t}</span>`).join('')}</div></div><div class="pact"><button class="pact-btn" onclick="event.stopPropagation();toggleFav(${p.id},this)"><svg viewBox="0 0 24 24" fill="${liked?'#e05':'none'}" stroke="${liked?'#e05':'#ccc'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button class="pact-btn" onclick="event.stopPropagation();openDetail(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button></div>`;
+  d.onclick=()=>openDetail(p.id);container.appendChild(d);
+}
+function renderAll(){
+  const hl=document.getElementById('home-list');if(hl){hl.innerHTML='';places.forEach(p=>mkCard(p,hl));}
+  const fl=document.getElementById('favs-list');const fe=document.getElementById('favs-empty');
+  if(fl){fl.innerHTML='';const fp=places.filter(p=>favs.has(p.id));
+    if(fp.length===0){fe.classList.remove('hidden');fl.style.display='none';}
+    else{fe.classList.add('hidden');fl.style.display='flex';fp.forEach(p=>mkCard(p,fl));}}
+}
+function toggleFav(id,btn){
+  if(favs.has(id))favs.delete(id);else favs.add(id);
+  const s=btn.querySelector('svg');s.setAttribute('fill',favs.has(id)?'#e05':'none');s.setAttribute('stroke',favs.has(id)?'#e05':'#ccc');
+}
+function openDetail(id){
+  curId=id;const p=places[id];
+  document.getElementById('d-hero').innerHTML=`<img src="${p.dimg}" style="width:100%;height:100%;object-fit:cover;"><div class="dhero-ov"></div>`;
+  document.getElementById('d-name').textContent=p.name;
+  document.getElementById('d-sub').textContent=p.cat+' · '+p.zone;
+  document.getElementById('d-stars').innerHTML=strs(Math.round(p.rating))+` <span style="color:var(--muted);font-size:11px;">${p.rating} — ${p.reviews} reseñas</span>`;
+  document.getElementById('d-hours').textContent=p.hours;
+  document.getElementById('d-zone').textContent=p.zone;
+  document.getElementById('d-rcnt').textContent=p.reviews;
+  document.getElementById('d-badge').style.display=p.dogly?'block':'none';
+  document.getElementById('d-tags').innerHTML=p.tags.map(t=>`<span class="dtag">${t}</span>`).join('');
+  document.getElementById('d-serv-tags').innerHTML=p.serv.map(s=>`<span style="background:#ede9ff;color:var(--p);border-radius:50px;padding:3px 9px;font-size:9px;font-weight:700;">${s}</span>`).join('');
+  document.getElementById('r-pname').textContent=p.name;
+  const fb=document.getElementById('fav-det-btn').querySelector('svg');
+  fb.setAttribute('fill',favs.has(id)?'#e05':'none');fb.setAttribute('stroke',favs.has(id)?'#e05':'#41325f');
+  go('s-detail');
+}
+function topFav(){if(favs.has(curId))favs.delete(curId);else favs.add(curId);const fb=document.getElementById('fav-det-btn').querySelector('svg');fb.setAttribute('fill',favs.has(curId)?'#e05':'none');fb.setAttribute('stroke',favs.has(curId)?'#e05':'#41325f');}
+function selType(t){['f','n'].forEach(x=>{document.getElementById('tc-'+x).classList.toggle('sel',x===t);const rd=document.getElementById('r-'+x);if(x===t){rd.style.background='var(--p)';rd.innerHTML='<div style="width:7px;height:7px;border-radius:50%;background:#fff;"></div>';}else{rd.style.background='#fff';rd.innerHTML='';}});}
+function selCat(el){document.querySelectorAll('.cat').forEach(c=>c.classList.remove('on'));el.classList.add('on');}
+function go(id){if(hist[hist.length-1]!==id)hist.push(id);document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');if(id==='s-favs')renderAll();}
+function goBack(){hist.pop();const p=hist[hist.length-1]||'s-splash';document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(p).classList.add('on');}
+function showRate(){document.getElementById('rate-overlay').classList.remove('hidden');curStar=0;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('lit'));}
+function hideRate(){document.getElementById('rate-overlay').classList.add('hidden');}
+function setStar(n){curStar=n;document.querySelectorAll('.sbtn').forEach((b,i)=>b.classList.toggle('lit',i<n));}
+function submitRate(){hideRate();alert('¡Reseña publicada! Gracias por ayudar a la manada 🐾');}
+renderAll();
+</script>
+</body>
+</html>
